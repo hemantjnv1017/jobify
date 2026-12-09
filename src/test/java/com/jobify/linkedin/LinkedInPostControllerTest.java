@@ -1,6 +1,10 @@
 package com.jobify.linkedin;
 
-import com.jobify.profile.CandidateProfile;
+import com.jobify.profile.Profile;
+import com.jobify.profile.ProfileService;
+import com.jobify.profile.TestProfiles;
+import org.junit.jupiter.api.BeforeEach;
+import java.util.Optional;
 import com.jobify.repository.HrRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(LinkedInPostController.class)
-@Import({LinkedInPostExtractor.class, ClaudePostExtractor.class, PostExtractionService.class, CandidateProfile.class})
+@Import({LinkedInPostExtractor.class, ClaudePostExtractor.class, PostExtractionService.class})
 @TestPropertySource(properties = "jobify.ai.api-key=")
 class LinkedInPostControllerTest {
 
@@ -26,6 +30,16 @@ class LinkedInPostControllerTest {
 
     @MockitoBean
     private HrRepository hrRepository;
+
+    @MockitoBean
+    private ProfileService profileService;
+
+    @BeforeEach
+    void profile() {
+        Profile profile = TestProfiles.sample();
+        when(profileService.find()).thenReturn(Optional.of(profile));
+        when(profileService.get()).thenReturn(profile);
+    }
 
     @Test
     void extractsFieldsAndFlagsAlreadyContactedHr() throws Exception {

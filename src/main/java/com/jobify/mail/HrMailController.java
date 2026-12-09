@@ -1,5 +1,6 @@
 package com.jobify.mail;
 
+import com.jobify.profile.ProfileService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,13 +22,17 @@ public class HrMailController {
 
     private static final Logger log = LoggerFactory.getLogger(HrMailController.class);
 
-    // TODO: take this from the logged-in user once login exists.
-    private static final String FROM_EMAIL = "hemantjnv1017@gmail.com";
-
     private final HrMailService hrMailService;
+    private final ProfileService profileService;
 
-    public HrMailController(HrMailService hrMailService) {
+    public HrMailController(HrMailService hrMailService, ProfileService profileService) {
         this.hrMailService = hrMailService;
+        this.profileService = profileService;
+    }
+
+    /** Mails go out from the profile's senderEmail, using that user's SMTP credentials. */
+    private String fromEmail() {
+        return profileService.get().senderEmail();
     }
 
     @GetMapping("/mail/history")
@@ -46,7 +51,7 @@ public class HrMailController {
                 request.email(), request.hrName(), request.role(), request.company(), request.cc(),
                 request.fitParagraph() != null && !request.fitParagraph().isBlank());
 
-        hrMailService.sendToHr(FROM_EMAIL, request);
+        hrMailService.sendToHr(fromEmail(), request);
         return ResponseEntity.ok(Map.of(
                 "status", "sent",
                 "to", request.email(),
@@ -59,7 +64,7 @@ public class HrMailController {
     @PostMapping("/mail/{id}/follow-up")
     public ResponseEntity<Map<String, Object>> sendFollowUp(@PathVariable Long id) {
         log.info("Received follow-up request for mail id={}", id);
-        hrMailService.sendFollowUp(FROM_EMAIL, id);
+        hrMailService.sendFollowUp(fromEmail(), id);
         return ResponseEntity.ok(Map.of("status", "sent", "followUpOf", id));
     }
 
@@ -68,7 +73,7 @@ public class HrMailController {
 
     @PutMapping("/mail/{id}/replied")
     public ResponseEntity<Map<String, Object>> setReplied(@PathVariable Long id, @RequestBody RepliedRequest request) {
-        hrMailService.setReplied(FROM_EMAIL, id, request.replied());
+        hrMailService.setReplied(fromEmail(), id, request.replied());
         return ResponseEntity.ok(Map.of("id", id, "replied", request.replied()));
     }
 }

@@ -1,6 +1,7 @@
 package com.jobify.linkedin;
 
-import com.jobify.profile.CandidateProfile;
+import com.jobify.profile.Profile;
+import com.jobify.profile.ProfileService;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -89,10 +90,14 @@ public class LinkedInPostExtractor {
             "Jenkins", "Git", "Maven", "Gradle", "JUnit", "Python", "Go", "Node.js", "React", "Angular",
             "System Design", "Payments", "UPI", "Lending", "FinTech");
 
-    private final CandidateProfile profile;
+    private final ProfileService profileService;
 
-    public LinkedInPostExtractor(CandidateProfile profile) {
-        this.profile = profile;
+    public LinkedInPostExtractor(ProfileService profileService) {
+        this.profileService = profileService;
+    }
+
+    private List<String> mySkills() {
+        return profileService.find().map(Profile::skills).orElse(List.of());
     }
 
     public ExtractedPost extract(String text) {
@@ -150,7 +155,7 @@ public class LinkedInPostExtractor {
     }
 
     List<String> findSkills(String text) {
-        Set<String> candidates = new LinkedHashSet<>(profile.skills());
+        Set<String> candidates = new LinkedHashSet<>(mySkills());
         candidates.addAll(COMMON_SKILLS);
         List<String> found = new ArrayList<>();
         for (String skill : candidates) {
@@ -180,7 +185,7 @@ public class LinkedInPostExtractor {
     /** A short, factual line naming post skills the candidate actually lists in their profile. */
     String fitParagraph(List<String> postSkills) {
         Set<String> mine = new java.util.HashSet<>();
-        profile.skills().forEach(skill -> mine.add(skill.toLowerCase(Locale.ROOT)));
+        mySkills().forEach(skill -> mine.add(skill.toLowerCase(Locale.ROOT)));
         List<String> matched = postSkills.stream()
                 .filter(skill -> mine.contains(skill.toLowerCase(Locale.ROOT)))
                 .limit(4)

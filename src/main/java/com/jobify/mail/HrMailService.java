@@ -5,6 +5,8 @@ import com.jobify.entities.HrMailSentHistory;
 import com.jobify.entities.HrUserMapping;
 import com.jobify.entities.User;
 import com.jobify.entities.UserCredentials;
+import com.jobify.profile.Profile;
+import com.jobify.profile.ProfileService;
 import com.jobify.repository.HrMailSentHistoryRepository;
 import com.jobify.repository.HrRepository;
 import com.jobify.repository.HrUserMappingRepository;
@@ -46,9 +48,7 @@ public class HrMailService {
 
     private static final Logger log = LoggerFactory.getLogger(HrMailService.class);
 
-    static final String CV_RESOURCE = "cv/Hemant_Kumar_CV.pdf";
-
-    static final String CV_FILENAME = "Hemant_Kumar_CV.pdf";
+    static final String CV_FOLDER = "cv/";
 
     private final UserRepository userRepository;
     private final HrRepository hrRepository;
@@ -56,6 +56,7 @@ public class HrMailService {
     private final HrMailSentHistoryRepository hrMailSentHistoryRepository;
     private final SmtpMailSenderFactory smtpMailSenderFactory;
     private final MailComposer mailComposer;
+    private final ProfileService profileService;
 
     public HrMailService(
             UserRepository userRepository,
@@ -63,7 +64,8 @@ public class HrMailService {
             HrUserMappingRepository hrUserMappingRepository,
             HrMailSentHistoryRepository hrMailSentHistoryRepository,
             SmtpMailSenderFactory smtpMailSenderFactory,
-            MailComposer mailComposer
+            MailComposer mailComposer,
+            ProfileService profileService
     ) {
         this.userRepository = userRepository;
         this.hrRepository = hrRepository;
@@ -71,10 +73,11 @@ public class HrMailService {
         this.hrMailSentHistoryRepository = hrMailSentHistoryRepository;
         this.smtpMailSenderFactory = smtpMailSenderFactory;
         this.mailComposer = mailComposer;
+        this.profileService = profileService;
     }
 
     public MailComposer.MailContent preview(MailComposer.ApplicationDetails details) {
-        return mailComposer.application(details);
+        return mailComposer.application(profileService.get(), details);
     }
 
     @Transactional
@@ -88,7 +91,8 @@ public class HrMailService {
         }
 
         HrUserMapping mapping = findOrCreateMapping(user, hr);
-        MailComposer.MailContent content = mailComposer.application(request.details());
+        Profile profile = profileService.get();
+        MailComposer.MailContent content = mailComposer.application(profile, request.details());
 
         HrMailSentHistory history = new HrMailSentHistory();
         history.setHrUserMapping(mapping);
@@ -98,7 +102,7 @@ public class HrMailService {
         history.setCcEmails(formatCcEmails(request.cc()));
         history.setMailType(HrMailSentHistory.MAIL_TYPE_APPLICATION);
 
-        send(credentials, hr.getEmail(), request.cc(), content, null, history);
+        send(credentials, profile, hr.getEmail(), request.cc(), content, null, history);
     }
 
     /** Sends a follow-up in the same thread as an earlier application. */
@@ -124,9 +128,10 @@ public class HrMailService {
         }
 
         UserCredentials credentials = credentialsFor(fromEmail);
+        Profile profile = profileService.get();
         Hr hr = mapping.getHr();
         MailComposer.MailContent content = mailComposer.followUp(
-                hr.getName(), original.getRole(), original.getCompany(), original.getSubject(), original.getSentTime());
+                profile, hr.getName(), original.getRole(), original.getCompany(), original.getSubject(), original.getSentTime());
 
         HrMailSentHistory history = new HrMailSentHistory();
         history.setHrUserMapping(mapping);
@@ -137,7 +142,8 @@ public class HrMailService {
         history.setMailType(HrMailSentHistory.MAIL_TYPE_FOLLOW_UP);
         history.setFollowUpOf(original);
 
-        send(credentials, hr.getEmail(), parseCc(original.getCcEmails()), content, original.getMessageId(), history);
+        send(credentials, profile, hr.getEmail(), parseCc(original.getCcEmails()), content,
+                original.getMessageId(), history);
     }
 
     @Transactional
@@ -169,6 +175,7 @@ public class HrMailService {
      */
     private void send(
             UserCredentials credentials,
+            Profile profile,
             String to,
             List<String> cc,
             MailComposer.MailContent content,
@@ -184,10 +191,12 @@ public class HrMailService {
         log.info("Sending {} mail from {} to {} role={} cc={}",
                 history.getMailType(), fromAddress, to, history.getRole(), cc);
 
-        ClassPathResource cv = new ClassPathResource(CV_RESOURCE);
+        String cvPath = CV_FOLDER + profile.cvFileName();
+        ClassPathResource cv = new ClassPathResource(cvPath);
         if (!cv.exists()) {
-            log.error("CV PDF missing on classpath: {}", CV_RESOURCE);
-            throw new IllegalStateException("CV PDF not found: " + CV_RESOURCE);
+            log.error("CV PDF missing on classpath: {}", cvPath);
+            throw new IllegalStateException("CV not found. Put your CV at src/main/resources/" + cvPath
+                    + " or change cvFileName in your profile.");
         }
 
         try {
@@ -200,7 +209,7 @@ public class HrMailService {
             }
             helper.setSubject(content.subject());
             helper.setText(content.html(), true);
-            helper.addAttachment(CV_FILENAME, cv);
+            helper.addAttachment(profile.cvFileName(), cv);
 
             // Our own Message-ID (Spring keeps a pre-set one when sending) so a later follow-up can reply to it.
             String messageId = newMessageId(fromAddress);

@@ -1,6 +1,6 @@
 package com.jobify.linkedin;
 
-import com.jobify.profile.CandidateProfile;
+import com.jobify.profile.TestProfiles;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -9,12 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class LinkedInPostExtractorTest {
 
-    static final CandidateProfile PROFILE = CandidateProfile.of("""
-            Name: Hemant Kumar
-            Skills: Java, Spring Boot, Microservices, Kafka, PostgreSQL, Redis, AWS
-            """);
-
-    private final LinkedInPostExtractor extractor = new LinkedInPostExtractor(PROFILE);
+    private final LinkedInPostExtractor extractor = new LinkedInPostExtractor(TestProfiles.service());
 
     @Test
     void extractsTypicalRecruiterPost() {

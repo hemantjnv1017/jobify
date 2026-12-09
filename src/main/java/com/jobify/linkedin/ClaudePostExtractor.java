@@ -7,7 +7,8 @@ import com.anthropic.models.beta.messages.BetaOutputConfig;
 import com.anthropic.models.beta.messages.MessageCreateParams;
 import com.anthropic.models.beta.messages.StructuredMessageCreateParams;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
-import com.jobify.profile.CandidateProfile;
+import com.jobify.profile.Profile;
+import com.jobify.profile.ProfileService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -58,7 +59,7 @@ public class ClaudePostExtractor {
             "Share current and expected CTC"). Empty list if none.
             - jobId: a job ID / requisition / reference code if the post gives one, else empty string.
             - subjectFromPost: only if the post specifies a subject line format, that subject filled in \
-            with the candidate's details from the profile (e.g. "Java Developer - Hemant Kumar"). \
+            with the candidate's details from the profile (e.g. "Java Developer - Asha Verma"). \
             Leave a placeholder in [brackets] for anything the profile does not contain. Empty \
             string if the post does not specify a subject.
             - fitParagraph: 2-3 sentences in first person, written as the candidate, saying why they \
@@ -100,15 +101,15 @@ public class ClaudePostExtractor {
 
     private final String model;
     private final AnthropicClient client;
-    private final CandidateProfile profile;
+    private final ProfileService profileService;
 
     public ClaudePostExtractor(
             @Value("${jobify.ai.api-key:${ANTHROPIC_API_KEY:}}") String apiKey,
             @Value("${jobify.ai.model:claude-opus-5-5}") String model,
-            CandidateProfile profile
+            ProfileService profileService
     ) {
         this.model = model;
-        this.profile = profile;
+        this.profileService = profileService;
         this.client = apiKey == null || apiKey.isBlank()
                 ? null
                 : AnthropicOkHttpClient.builder()
@@ -137,7 +138,9 @@ public class ClaudePostExtractor {
                 .maxTokens(16000L)
                 .addBeta(AnthropicBeta.of("server-side-fallback-2026-07-01"))
                 .fallbacksDefault()
-                .system(SYSTEM_PROMPT + "\n\n<candidate_profile>\n" + profile.text() + "\n</candidate_profile>")
+                .system(SYSTEM_PROMPT + "\n\n<candidate_profile>\n"
+                        + profileService.find().map(Profile::factsForAi).orElse("(no profile saved)")
+                        + "\n</candidate_profile>")
                 .outputConfig(ClaudeExtraction.class, BetaOutputConfig.Effort.MEDIUM)
                 .addUserMessage("<linkedin_post>\n" + postText + "\n</linkedin_post>")
                 .build();

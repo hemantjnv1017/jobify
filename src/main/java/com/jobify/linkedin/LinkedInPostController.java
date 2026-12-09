@@ -1,6 +1,7 @@
 package com.jobify.linkedin;
 
 import com.jobify.mail.MailComposer;
+import com.jobify.profile.ProfileService;
 import com.jobify.repository.HrRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -28,10 +29,13 @@ public class LinkedInPostController {
 
     private final PostExtractionService extractionService;
     private final HrRepository hrRepository;
+    private final ProfileService profileService;
 
-    public LinkedInPostController(PostExtractionService extractionService, HrRepository hrRepository) {
+    public LinkedInPostController(PostExtractionService extractionService, HrRepository hrRepository,
+                                  ProfileService profileService) {
         this.extractionService = extractionService;
         this.hrRepository = hrRepository;
+        this.profileService = profileService;
     }
 
     public record ExtractRequest(
@@ -72,7 +76,9 @@ public class LinkedInPostController {
                 result.source(), post.hrEmail(), post.hrName(), post.role(), post.company(), post.jobId(),
                 post.requiredSkills(), alreadyContacted);
 
-        String suggestedSubject = MailComposer.suggestSubject(post.role(), post.jobId(), post.subjectFromPost());
+        String suggestedSubject = profileService.find()
+                .map(profile -> MailComposer.suggestSubject(profile, post.role(), post.jobId(), post.subjectFromPost()))
+                .orElse(null);
         return ResponseEntity.ok(new ExtractResponse(
                 post.hrEmail(), post.hrName(), post.role(), post.otherEmails(),
                 post.company(), post.requiredSkills(), post.instructions(), post.jobId(),

@@ -1,6 +1,7 @@
 package com.jobify.linkedin;
 
 import com.jobify.linkedin.ClaudePostExtractor.ClaudeExtraction;
+import com.jobify.profile.TestProfiles;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -16,7 +17,7 @@ class PostExtractionServiceTest {
 
     private final ClaudePostExtractor claude = mock(ClaudePostExtractor.class);
     private final PostExtractionService service = new PostExtractionService(
-            claude, new LinkedInPostExtractor(LinkedInPostExtractorTest.PROFILE));
+            claude, new LinkedInPostExtractor(TestProfiles.service()));
 
     @Test
     void usesRulesWhenNoApiKey() {

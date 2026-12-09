@@ -1,0 +1,23 @@
+{
+  "fullName": "Hemant Kumar",
+  "phone": "+91 7088375575",
+  "senderEmail": "hemantjnv1017@gmail.com",
+  "intro": "I’m **Hemant Kumar**, a Software Developer with **2.5+ years of experience** in building backend systems for the **FinTech & Payments** domain.",
+  "subjectTagline": "Java & Spring Boot | FinTech & Payments | Immediate Joiner",
+  "snapshot": [
+    { "label": "Backend", "value": "Java, Spring Boot, Microservices, REST APIs" },
+    { "label": "Payments", "value": "Payment workflows, UPI/mandates, lending flows & third-party integrations" },
+    { "label": "Data & Messaging", "value": "PostgreSQL, Redis, Kafka & SQL, MongoDB" },
+    { "label": "Engineering", "value": "AWS, GCP, Git, Maven, CI/CD, monitoring & performance optimization" }
+  ],
+  "availability": "Immediate Joiner",
+  "skills": ["Java", "Spring Boot", "Microservices", "REST APIs", "PostgreSQL", "Redis", "Kafka", "SQL", "MongoDB", "AWS", "GCP", "Git", "Maven", "CI/CD", "Monitoring", "Performance Optimization", "Payments", "UPI", "Lending"],
+  "highlights": [
+    "Built payment workflows, UPI / mandate flows, lending flows and third-party integrations.",
+    "Built backend services with Java, Spring Boot, microservices and REST APIs.",
+    "Worked with PostgreSQL, Redis, Kafka, SQL and MongoDB.",
+    "Worked with AWS, GCP, Git, Maven, CI/CD, monitoring and performance optimization."
+  ],
+  "links": {},
+  "cvFileName": "Hemant_Kumar_CV.pdf"
+}

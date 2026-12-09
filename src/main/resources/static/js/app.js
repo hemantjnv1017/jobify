@@ -279,7 +279,22 @@ function loadPostFromHash() {
 
 window.addEventListener("hashchange", loadPostFromHash);
 
+async function showCvName() {
+    try {
+        const response = await fetch("/api/profile");
+        if (response.ok) {
+            const profile = await response.json();
+            if (profile.cvFileName) {
+                document.getElementById("cv-name").textContent = ` as ${profile.cvFileName}`;
+            }
+        }
+    } catch {
+        // the preview already reports server problems
+    }
+}
+
 renderCc();
 updateFitCount();
 renderPreview();
+showCvName();
 loadPostFromHash();

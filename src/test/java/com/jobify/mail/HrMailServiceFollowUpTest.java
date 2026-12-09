@@ -5,6 +5,7 @@ import com.jobify.entities.HrMailSentHistory;
 import com.jobify.entities.HrUserMapping;
 import com.jobify.entities.User;
 import com.jobify.entities.UserCredentials;
+import com.jobify.profile.TestProfiles;
 import com.jobify.repository.HrMailSentHistoryRepository;
 import com.jobify.repository.HrRepository;
 import com.jobify.repository.HrUserMappingRepository;
@@ -45,7 +46,7 @@ class HrMailServiceFollowUpTest {
     @BeforeEach
     void setUp() {
         service = new HrMailService(userRepository, mock(HrRepository.class), mock(HrUserMappingRepository.class),
-                historyRepository, senderFactory, new MailComposer());
+                historyRepository, senderFactory, new MailComposer(), TestProfiles.service());
         ReflectionTestUtils.setField(service, "emailEnabled", true);
         ReflectionTestUtils.setField(service, "followUpAfterDays", 5);
 
