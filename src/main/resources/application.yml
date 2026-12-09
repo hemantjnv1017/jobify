@@ -33,3 +33,15 @@ logging:
     org.springframework: INFO
     org.springframework.web: INFO
     org.springframework.mail: WARN
+
+# LinkedIn post extraction with Claude. Leave the key unset to use the rule-based extractor.
+jobify:
+  ai:
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: claude-opus-5-5
+  profile:
+    # Your skills/experience. The "why I fit" paragraph only uses facts from this file.
+    location: classpath:profile/candidate-profile.md
+  follow-up:
+    # Suggest a follow-up when an application has had no reply for this many days.
+    after-days: 5

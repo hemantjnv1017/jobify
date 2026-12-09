@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Jobify - Send LinkedIn post",
+  "version": "1.0.0",
+  "description": "Adds a 'Send to Jobify' button to LinkedIn posts. Opens your Jobify app with the post filled in; you review and send.",
+  "permissions": ["contextMenus", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.linkedin.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options.html",
+  "action": {
+    "default_title": "Jobify",
+    "default_popup": "options.html"
+  }
+}

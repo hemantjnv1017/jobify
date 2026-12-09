@@ -12,14 +12,20 @@ public record MailHistoryResponse(
         String hrName,
         String hrEmail,
         String role,
+        String company,
         String subject,
         List<String> cc,
         String status,
         String errorMessage,
         LocalDateTime sentTime,
-        LocalDateTime createdTime
+        LocalDateTime createdTime,
+        String mailType,
+        Long followUpOfId,
+        LocalDateTime repliedTime,
+        boolean followUpSent,
+        boolean followUpDue
 ) {
-    static MailHistoryResponse from(HrMailSentHistory history) {
+    static MailHistoryResponse from(HrMailSentHistory history, boolean followUpSent, boolean followUpDue) {
         var mapping = history.getHrUserMapping();
         var hr = mapping.getHr();
         return new MailHistoryResponse(
@@ -27,12 +33,18 @@ public record MailHistoryResponse(
                 hr.getName(),
                 hr.getEmail(),
                 history.getRole(),
+                history.getCompany(),
                 history.getSubject(),
                 parseCc(history.getCcEmails()),
                 history.getStatus(),
                 history.getErrorMessage(),
                 history.getSentTime(),
-                history.getCreatedTime()
+                history.getCreatedTime(),
+                history.getMailType(),
+                history.getFollowUpOf() == null ? null : history.getFollowUpOf().getId(),
+                history.getRepliedTime(),
+                followUpSent,
+                followUpDue
         );
     }
 

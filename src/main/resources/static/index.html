@@ -19,6 +19,7 @@
                 <li>To, greeting name, role, and optional CC</li>
                 <li>Resume PDF goes out automatically</li>
                 <li>Same API you used from Postman</li>
+                <li>Or paste a LinkedIn hiring post: Jobify fills the form and writes a "why I fit" line from your profile</li>
             </ul>
             <nav class="nav">
                 <a href="/" class="active" aria-current="page">Compose</a>
@@ -27,10 +28,21 @@
         </aside>
 
         <main class="sheet">
+            <section class="paste-block" aria-labelledby="paste-title">
+                <h2 id="paste-title">From a LinkedIn post</h2>
+                <p class="paste-hint">Copy the whole post on LinkedIn (poster's name included) and paste it here. We fill the form below. Check it, then send.</p>
+                <textarea id="post-text" rows="6" placeholder="Priya Sharma • 2nd&#10;Talent Acquisition at Acme&#10;&#10;We're hiring: Java Backend Developer&#10;Share your CV at priya.sharma@acme.com"></textarea>
+                <div class="paste-actions">
+                    <button type="button" id="extract-btn" class="ghost">Fill form from post</button>
+                    <button type="button" id="clear-post" class="link-btn">Clear</button>
+                    <span id="extract-source" class="source-tag" hidden></span>
+                </div>
+                <ul id="extract-warnings" class="warnings" hidden></ul>
+            </section>
+
             <form id="mail-form" novalidate>
                 <header class="sheet-head">
                     <h2>Compose</h2>
-                    <p id="subject-preview" class="subject">Application for <em>your role</em> — Java &amp; Spring Boot | FinTech &amp; Payments | Immediate Joiner</p>
                 </header>
 
                 <label>
@@ -43,10 +55,17 @@
                     <input id="email" name="email" type="email" autocomplete="email" required placeholder="hr@company.com">
                 </label>
 
-                <label>
-                    Role
-                    <input id="role" name="role" type="text" required placeholder="Java Backend Developer">
-                </label>
+                <div class="two-col">
+                    <label>
+                        Role
+                        <input id="role" name="role" type="text" required placeholder="Java Backend Developer">
+                    </label>
+
+                    <label>
+                        <span class="label-text">Company <span class="optional">(optional)</span></span>
+                        <input id="company" name="company" type="text" maxlength="120" placeholder="Acme Payments">
+                    </label>
+                </div>
 
                 <fieldset class="cc-block">
                     <legend>CC (optional)</legend>
@@ -57,10 +76,40 @@
                     <ul id="cc-list" class="chips" hidden></ul>
                 </fieldset>
 
+                <section id="post-asks" class="post-asks" hidden>
+                    <h3>The post asks you to</h3>
+                    <ul id="post-asks-list"></ul>
+                    <p class="hint">Cover these in the subject or the paragraph below before sending.</p>
+                </section>
+
+                <p id="skills-row" class="skills-row" hidden>
+                    <span>Skills in the post:</span>
+                    <span id="skills-list"></span>
+                </p>
+
+                <label>
+                    <span class="label-text">Subject <span class="optional">(leave empty for the default)</span></span>
+                    <input id="subject" name="subject" type="text" maxlength="300">
+                </label>
+
+                <label>
+                    <span class="label-text">Why I fit this role <span class="optional">(optional, added after your intro)</span></span>
+                    <textarea id="fitParagraph" name="fitParagraph" rows="4" maxlength="1500"
+                              placeholder="I noticed you're looking for experience with Kafka and payment integrations. I built UPI mandate flows and Kafka-based event processing…"></textarea>
+                    <span class="counter"><span id="fit-count">0</span>/1500</span>
+                </label>
+
                 <p id="form-status" class="status" role="status" hidden></p>
 
                 <button type="submit" id="send-btn" class="send">Send mail with CV</button>
             </form>
+
+            <section class="preview" aria-labelledby="preview-title">
+                <h2 id="preview-title">Preview</h2>
+                <p class="preview-subject"><span>Subject:</span> <strong id="preview-subject">…</strong></p>
+                <iframe id="preview-frame" title="Email preview" sandbox="allow-same-origin"></iframe>
+                <p class="hint">Exactly what will be sent. Your CV is attached as Hemant_Kumar_CV.pdf.</p>
+            </section>
         </main>
     </div>
     <script src="/js/app.js"></script>

@@ -1,0 +1,18 @@
+.jobify-send-btn {
+  display: inline-block;
+  margin: 8px 12px 0;
+  padding: 4px 12px;
+  border: 1px solid #0b7a3e;
+  border-radius: 999px;
+  background: #e7f4ea;
+  color: #075c2e;
+  font: 600 12px/1.6 system-ui, sans-serif;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+}
+
+.jobify-send-btn:hover {
+  background: #0b7a3e;
+  color: #fff;
+}

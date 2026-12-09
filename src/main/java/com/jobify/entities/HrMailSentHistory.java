@@ -17,6 +17,10 @@ import java.time.LocalDateTime;
 @Table(name = "hr_mail_sent_history")
 public class HrMailSentHistory {
 
+    public static final String MAIL_TYPE_APPLICATION = "APPLICATION";
+    public static final String MAIL_TYPE_FOLLOW_UP = "FOLLOW_UP";
+
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -42,6 +46,25 @@ public class HrMailSentHistory {
 
     @Column(name = "sent_time")
     private LocalDateTime sentTime;
+
+    @Column(length = 255)
+    private String company;
+
+    /** RFC 5322 Message-ID of the sent mail; follow-ups reply to it so they land in the same thread. */
+    @Column(name = "message_id", length = 255)
+    private String messageId;
+
+    /** APPLICATION or FOLLOW_UP. Null on rows created before this column existed (= APPLICATION). */
+    @Column(name = "mail_type", length = 20)
+    private String mailType;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "follow_up_of_id")
+    private HrMailSentHistory followUpOf;
+
+    /** Set by the user when the HR replied, so no follow-up is suggested. */
+    @Column(name = "replied_time")
+    private LocalDateTime repliedTime;
 
     @CreationTimestamp
     @Column(name = "created_time", nullable = false, updatable = false)
@@ -109,5 +132,49 @@ public class HrMailSentHistory {
 
     public LocalDateTime getCreatedTime() {
         return createdTime;
+    }
+
+    public String getCompany() {
+        return company;
+    }
+
+    public void setCompany(String company) {
+        this.company = company;
+    }
+
+    public String getMessageId() {
+        return messageId;
+    }
+
+    public void setMessageId(String messageId) {
+        this.messageId = messageId;
+    }
+
+    public String getMailType() {
+        return mailType == null ? MAIL_TYPE_APPLICATION : mailType;
+    }
+
+    public void setMailType(String mailType) {
+        this.mailType = mailType;
+    }
+
+    public boolean isFollowUp() {
+        return MAIL_TYPE_FOLLOW_UP.equals(mailType);
+    }
+
+    public HrMailSentHistory getFollowUpOf() {
+        return followUpOf;
+    }
+
+    public void setFollowUpOf(HrMailSentHistory followUpOf) {
+        this.followUpOf = followUpOf;
+    }
+
+    public LocalDateTime getRepliedTime() {
+        return repliedTime;
+    }
+
+    public void setRepliedTime(LocalDateTime repliedTime) {
+        this.repliedTime = repliedTime;
     }
 }

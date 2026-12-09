@@ -14,7 +14,7 @@
         <aside class="rail">
             <p class="mark">Jobify</p>
             <h1>Every application you sent.</h1>
-            <p class="lede">Newest first — HR contact, role, status, and when it went out.</p>
+            <p class="lede">Newest first. No reply after a few days? Send one follow-up in the same email thread.</p>
             <nav class="nav">
                 <a href="/">Compose</a>
                 <a href="/history.html" class="active" aria-current="page">History</a>
@@ -30,6 +30,8 @@
                 <button type="button" id="refresh-btn" class="ghost">Refresh</button>
             </header>
 
+            <p id="due-banner" class="due-banner" hidden></p>
+
             <p id="history-status" class="status" role="status" hidden></p>
 
             <div class="table-wrap">
@@ -39,13 +41,15 @@
                             <th>When</th>
                             <th>HR</th>
                             <th>Role</th>
+                            <th>Company</th>
                             <th>Status</th>
                             <th>CC</th>
+                            <th>Follow-up</th>
                         </tr>
                     </thead>
                     <tbody id="history-body">
                         <tr class="placeholder-row">
-                            <td colspan="5">Loading history…</td>
+                            <td colspan="7">Loading history…</td>
                         </tr>
                     </tbody>
                 </table>

@@ -28,6 +28,12 @@ public class MailExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of("error", message));
     }
 
+    @ExceptionHandler(MailActionException.class)
+    public ResponseEntity<Map<String, String>> handleMailAction(MailActionException ex) {
+        log.warn("Mail action refused: {}", ex.getMessage());
+        return ResponseEntity.status(ex.status()).body(Map.of("error", ex.getMessage()));
+    }
+
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleUserNotFound(UserNotFoundException ex) {
         log.warn(ex.getMessage());
